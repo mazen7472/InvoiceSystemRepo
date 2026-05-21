@@ -1,0 +1,219 @@
+<div class="container-fluid mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">
+      <i class="fa fa-file-invoice me-2 text-dark"></i>
+      {{ isEditMode ? 'Edit Invoice' : 'Create Invoice' }}
+    </h4>
+    <button class="btn btn-outline-secondary" (click)="cancel()">
+      <i class="fa fa-arrow-left me-2"></i>
+      Back
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-dark" role="status"></div>
+      <p class="text-muted mt-2">Loading...</p>
+    </div>
+  }
+
+  @if (!isLoading) {
+    <form [formGroup]="invoiceForm" (ngSubmit)="onSubmit()">
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">
+          <i class="fa fa-info-circle me-2"></i>
+          Invoice Information
+        </div>
+        <div class="card-body">
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+             <label class="form-label fw-semibold">Note</label>
+              <textarea
+                class="form-control"
+                formControlName="note"
+                rows="2"
+                placeholder="Optional note..."
+              ></textarea>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="date"
+                [class.is-invalid]="date?.invalid && date?.touched"
+              />
+              @if (date?.invalid && date?.touched) {
+                <div class="invalid-feedback">Date is required</div>
+              }
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+              <select
+                class="form-select"
+                formControlName="customerId"
+                [class.is-invalid]="customerId?.invalid && customerId?.touched"
+              >
+                <option value="">Select Customer</option>
+                @for (customer of customers; track customer.id) {
+                  <option [value]="customer.id">{{ customer.name }}</option>
+                }
+              </select>
+              @if (customerId?.invalid && customerId?.touched) {
+                <div class="invalid-feedback">Customer is required</div>
+              }
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Store <span class="text-danger">*</span></label>
+              <select
+                class="form-select"
+                formControlName="storeId"
+                [class.is-invalid]="storeId?.invalid && storeId?.touched"
+              >
+                <option value="">Select Store</option>
+                @for (store of stores; track store.id) {
+                  <option [value]="store.id">{{ store.name }}</option>
+                }
+              </select>
+              @if (storeId?.invalid && storeId?.touched) {
+                <div class="invalid-feedback">Store is required</div>
+              }
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <span><i class="fa fa-list me-2"></i>Invoice Items</span>
+          <button type="button" class="btn btn-light btn-sm" (click)="addItem()">
+            <i class="fa fa-plus me-1"></i> Add Item
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Price</th>
+                  <th>Discount %</th>
+                  <th>Tax %</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody formArrayName="invoiceItems">
+                @for (item of invoiceItems.controls; track $index) {
+                  <tr [formGroupName]="$index">
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        formControlName="productId"
+                        (change)="onProductChange($index)"
+                        [class.is-invalid]="item.get('productId')?.invalid && item.get('productId')?.touched"
+                      >
+                        <option value="">Select</option>
+                        @for (product of products; track product.id) {
+                          <option [value]="product.id">{{ product.name }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        formControlName="quantity"
+                        min="1"
+                        (input)="calculateTotal($index)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        formControlName="price"
+                        min="0"
+                        (input)="calculateTotal($index)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        formControlName="discount"
+                        min="0"
+                        max="100"
+                        (input)="calculateTotal($index)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        formControlName="tax"
+                        min="0"
+                        (input)="calculateTotal($index)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        formControlName="total"
+                        readonly
+                      />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        (click)="removeItem($index)">
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    </td>
+
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5" class="text-end fw-bold">Total Price:</td>
+                  <td class="fw-bold text-success">{{ getTotalPrice() | number:'1.2-2' }}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mb-4">
+        <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+          <i class="fa fa-times me-2"></i>
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-dark" [disabled]="isLoading">
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Saving...
+          } @else {
+            <i class="fa fa-save me-2"></i>
+            {{ isEditMode ? 'Update Invoice' : 'Create Invoice' }}
+          }
+        </button>
+      </div>
+
+    </form>
+  }
+
+</div>

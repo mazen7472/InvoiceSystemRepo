@@ -1,0 +1,39 @@
+/* You can add global styles to this file, and also import other style files */
+.navbar {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.8) !important;
+  transition: color 0.2s;
+}
+
+.nav-link:hover {
+  color: white !important;
+}
+
+.input-group-text {
+  background-color: #efeff0;
+}
+
+.btn-dark {
+  padding: 10px;
+}
+
+.table th {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.table td {
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.form-control-sm, .form-select-sm {
+  font-size: 13px;
+}
